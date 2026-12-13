@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}RailRiskAI — Indian Railway Journey Risk Intelligence Engine{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  
+  <!-- Hero Section -->
+  <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 36px; align-items: center; margin-bottom: 56px;">
+    
+    <!-- Hero Text -->
+    <div>
+      <div class="label-tag" style="margin-bottom: 12px;">
+        <i data-lucide="zap" style="color: var(--accent-cyan);"></i>
+        PREDICTIVE DISRUPTION INTELLIGENCE
+      </div>
+
+      <h1 class="page-title" style="font-size: 46px; margin-bottom: 16px;">
+        Predicting Train Delays Before Departure
+      </h1>
+
+      <p class="body-text" style="font-size: 17px; margin-bottom: 32px; max-width: 620px;">
+        Indian Railway Journey Risk Intelligence powering 4-class multi-model disruption classification across fog, monsoon, and holiday surge corridors.
+      </p>
+
+      <div style="display: flex; gap: 16px;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+          <i data-lucide="shield-alert"></i>
+          Check My Train's Risk
+        </a>
+        <a href="{{ url_for('methodology') }}" class="btn btn-secondary">
+          <i data-lucide="cpu"></i>
+          Explore Methodology
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Ticking Train Delay Mini-Widget (Visual Centerpiece replacing dead video placeholder) -->
+    <div>
+      <div class="hero-widget-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <span class="font-mono" style="font-size: 12px; color: var(--accent-cyan); background: var(--cyan-bg); padding: 2px 8px; border-radius: 4px; font-weight: 700;">LIVE CORRIDOR TICKER</span>
+          <span class="badge badge-major-delay">MAJOR DELAY</span>
+        </div>
+
+        <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 2px;">#12013 — Amritsar Shatabdi</h3>
+        <div style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 16px;">New Delhi (NDLS) ➔ Amritsar (ASR)</div>
+
+        <div style="background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; margin-bottom: 14px; text-align: center;">
+          <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Forecasted Arrival Delay</div>
+          <div style="font: 800 2.4rem var(--font-display); color: var(--accent-orange); margin: 4px 0;" id="heroLiveTickerDelay">+115 Mins</div>
+          <div style="font-size: 12px; color: var(--text-secondary);">Model Confidence: <strong style="color: #fff;">78.4%</strong> (PyTorch Neural Net)</div>
+        </div>
+
+        <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="cloud-fog" style="color: var(--accent-amber); flex-shrink: 0;"></i>
+          <span>Winter Fog Speed Restrictions active on Ambala section.</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Hero KPI Stat Cards Row (Distinct Top Border Accents) -->
+  <div class="stats-grid fade-in-up">
+    <!-- Card 1: Emerald Accent -->
+    <div class="stat-card strip-emerald">
+      <div class="stat-icon" style="background: var(--emerald-bg); color: var(--accent-emerald);"><i data-lucide="map-pin"></i></div>
+      <div class="hero-stat counter-num" data-target="{{ stats.route_count }}" data-decimals="0" style="color: var(--accent-emerald);">0</div>
+      <div class="label-tag" style="margin-top: 6px; color: var(--accent-emerald);">Express Corridors</div>
+    </div>
+
+    <!-- Card 2: Cyan Accent -->
+    <div class="stat-card strip-cyan">
+      <div class="stat-icon" style="background: var(--cyan-bg); color: var(--accent-cyan);"><i data-lucide="target"></i></div>
+      <div class="hero-stat counter-num" data-target="{{ stats.best_accuracy }}" data-suffix="%" data-decimals="1" style="color: var(--accent-cyan);">0</div>
+      <div class="label-tag" style="margin-top: 6px; color: var(--accent-cyan);">Multi-Model Accuracy</div>
+    </div>
+
+    <!-- Card 3: Amber Accent -->
+    <div class="stat-card strip-amber">
+      <div class="stat-icon" style="background: var(--amber-bg); color: var(--accent-amber);"><i data-lucide="layers"></i></div>
+      <div class="hero-stat counter-num" data-target="{{ stats.risk_classes }}" data-decimals="0" style="color: var(--accent-amber);">0</div>
+      <div class="label-tag" style="margin-top: 6px; color: var(--accent-amber);">Risk Classes</div>
+    </div>
+
+    <!-- Card 4: Primary Accent -->
+    <div class="stat-card strip-primary">
+      <div class="stat-icon" style="background: var(--primary-bg); color: var(--primary-glow);"><i data-lucide="award"></i></div>
+      <div class="hero-stat counter-num" data-target="{{ stats.best_f1 }}" data-suffix="%" data-decimals="1" style="color: var(--primary-glow);">0</div>
+      <div class="label-tag" style="margin-top: 6px; color: var(--primary-glow);">{{ stats.best_model }} F1</div>
+    </div>
+  </div>
+
+  <!-- Operational Scale Hero Stat Block (No Text Walls!) -->
+  <div class="card strip-orange fade-in-up" style="margin-bottom: 40px; text-align: center; padding: 40px 28px;">
+    <div class="label-tag" style="color: var(--accent-orange); margin-bottom: 8px;">NATIONAL RAILWAY IMPACT HOOK</div>
+    
+    <div style="font: 800 4rem var(--font-display); color: var(--accent-orange); line-height: 1; margin-bottom: 8px;" class="counter-num" data-target="450000" data-suffix="+" data-decimals="0">
+      0
+    </div>
+    <div style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 24px;">Train Delay Hours Accumulated Annually Across Major Corridors</div>
+
+    <!-- Horizontal Icon-Stat Row -->
+    <div style="display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; border-top: 1px solid var(--border-subtle); padding-top: 20px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i data-lucide="users" style="color: var(--accent-cyan); width: 22px; height: 22px;"></i>
+        <span style="font-size: 14px; font-weight: 700; color: var(--text-primary);">24,000,000 Daily Passengers Impacted</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i data-lucide="map" style="color: var(--accent-emerald); width: 22px; height: 22px;"></i>
+        <span style="font-size: 14px; font-weight: 700; color: var(--text-primary);">11 High-Risk Express Corridors Monitored</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i data-lucide="cloud-fog" style="color: var(--accent-amber); width: 22px; height: 22px;"></i>
+        <span style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Dec–Jan Fog & Monsoon Primary Drivers</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Corridor Telemetry Bar Chart (Replaces Plain Text List!) -->
+  <div class="card strip-cyan fade-in-up" style="margin-bottom: 40px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+      <div>
+        <div class="label-tag" style="color: var(--accent-cyan);">CORRIDOR TELEMETRY VISUALIZATION</div>
+        <h2 class="section-title" style="font-size: 20px;">Target Corridors Baseline Delay Comparison</h2>
+      </div>
+      <span class="badge badge-primary">Interactive Telemetry</span>
+    </div>
+
+    <div style="position: relative; height: 320px; width: 100%;">
+      <canvas id="heroTelemetryChart"></canvas>
+    </div>
+  </div>
+
+  <!-- 4 Disruption Cause Icon + Stat Cards Grid -->
+  <div style="margin-bottom: 40px;" class="fade-in-up">
+    <div class="label-tag" style="margin-bottom: 4px;">CORRIDOR VULNERABILITIES</div>
+    <h2 class="section-title" style="margin-bottom: 24px;">The Delay Prediction Challenge</h2>
+
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+      
+      <!-- Fog Card -->
+      <div class="card stripe-amber">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--amber-bg); color: var(--accent-amber); display: flex; align-items: center; justify-content: center;">
+              <i data-lucide="cloud-fog"></i>
+            </div>
+            <div>
+              <h3 style="font-size: 17px; font-weight: 700; color: #fff;">Fog-Prone Northern Belts</h3>
+              <div style="font-size: 12px; color: var(--text-secondary);">Dec–Jan Winter Visibility Drops</div>
+            </div>
+          </div>
+          <span class="badge badge-minor-delay">+36.5% Risk Impact</span>
+        </div>
+        <p class="body-text" style="font-size: 13.5px; line-height: 1.6;">
+          New Delhi to Amritsar, Lucknow & Howrah northern legs. Automatic speed safety caps (<30 km/h) restrict throughput.
+        </p>
+      </div>
+
+      <!-- Monsoon Card -->
+      <div class="card stripe-orange">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--cyan-bg); color: var(--accent-cyan); display: flex; align-items: center; justify-content: center;">
+              <i data-lucide="cloud-rain"></i>
+            </div>
+            <div>
+              <h3 style="font-size: 17px; font-weight: 700; color: #fff;">Monsoon Coastal & Ghat Routes</h3>
+              <div style="font-size: 12px; color: var(--text-secondary);">Jun–Sep Landslide & Submergence</div>
+            </div>
+          </div>
+          <span class="badge badge-major-delay">+32.1% Risk Impact</span>
+        </div>
+        <p class="body-text" style="font-size: 13.5px; line-height: 1.6;">
+          Konkan Railway (Mumbai-Madgaon), Deccan Queen (Bhor Ghat), and Assam floodplains single-track bottlenecks.
+        </p>
+      </div>
+
+      <!-- Festival Card -->
+      <div class="card stripe-red">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--red-bg); color: var(--accent-red); display: flex; align-items: center; justify-content: center;">
+              <i data-lucide="users"></i>
+            </div>
+            <div>
+              <h3 style="font-size: 17px; font-weight: 700; color: #fff;">Festival Passenger Surges</h3>
+              <div style="font-size: 12px; color: var(--text-secondary);">Diwali, Chhath Puja & Holi Peak</div>
+            </div>
+          </div>
+          <span class="badge badge-cancelled">+34.0% Risk Impact</span>
+        </div>
+        <p class="body-text" style="font-size: 13.5px; line-height: 1.6;">
+          Delhi–Patna Sampoorna Kranti & Mumbai–Varanasi corridors. Passenger surges double station dwell times.
+        </p>
+      </div>
+
+      <!-- Congestion Card -->
+      <div class="card stripe-emerald">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--emerald-bg); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center;">
+              <i data-lucide="git-merge"></i>
+            </div>
+            <div>
+              <h3 style="font-size: 17px; font-weight: 700; color: #fff;">High-Congestion Junctions</h3>
+              <div style="font-size: 12px; color: var(--text-secondary);">Freight Express Bottlenecks</div>
+            </div>
+          </div>
+          <span class="badge badge-on-time">+24.6% Risk Impact</span>
+        </div>
+        <p class="body-text" style="font-size: 13.5px; line-height: 1.6;">
+          Grand Chord freight express trunk lines (Howrah-NDLS) and Chennai-Bengaluru high density queuing corridors.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Horizontal Stepper / Pipeline Graphic -->
+  <div class="card strip-primary fade-in-up" style="margin-bottom: 40px;">
+    <div class="label-tag" style="margin-bottom: 4px;">PREDICTIVE INTELLIGENCE WORKFLOW</div>
+    <h3 class="section-title" style="font-size: 20px; margin-bottom: 20px;">End-to-End Classification Pipeline</h3>
+
+    <div class="stepper-container">
+      <div class="stepper-track"></div>
+      <div class="stepper-progress"></div>
+
+      <div class="stepper-step">
+        <div class="step-node">1</div>
+        <div class="step-label">Data Synthesis</div>
+      </div>
+
+      <div class="stepper-step">
+        <div class="step-node">2</div>
+        <div class="step-label">Feature Scaling</div>
+      </div>
+
+      <div class="stepper-step">
+        <div class="step-node">3</div>
+        <div class="step-label">Multi-Model NN/XGB</div>
+      </div>
+
+      <div class="stepper-step">
+        <div class="step-node">4</div>
+        <div class="step-label">SHAP Analysis</div>
+      </div>
+
+      <div class="stepper-step">
+        <div class="step-node">5</div>
+        <div class="step-label">Risk Advisory</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Case Study Teaser Card -->
+  <div class="card strip-primary fade-in-up">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+      <div>
+        <div class="label-tag" style="color: var(--primary-glow);">FEATURED CASE STUDY</div>
+        <h3 style="font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px;">Chhath Puja Festive Surge Disruption Analysis</h3>
+        <p class="body-text">See how our tuned neural net & XGBoost models predicted the 180+ min delay spike across the Delhi–Patna corridor during peak festive movement.</p>
+      </div>
+      <a href="{{ url_for('methodology') }}#case-study" class="btn btn-primary">
+        View Case Study →
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

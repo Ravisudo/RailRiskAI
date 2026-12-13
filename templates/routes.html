@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Route Directory — RailRiskAI National Corridor Intelligence{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  
+  <!-- Header -->
+  <div class="label-tag" style="margin-bottom: 4px;">
+    <i data-lucide="map-pin" style="color: var(--accent-cyan);"></i>
+    CORRIDOR DIRECTORY
+  </div>
+  <h1 class="page-title">National Train Route & Corridor Intelligence Directory</h1>
+  <p class="body-text" style="font-size: 16px; margin-bottom: 32px;">
+    Explore baseline risk profiles, track infrastructure specifications, and historical on-time performance across all 11 major express rail corridors.
+  </p>
+
+  <!-- Filter & Search Bar Card -->
+  <div class="card strip-cyan" style="padding: 20px 24px; margin-bottom: 32px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      
+      <!-- Search Input -->
+      <div style="position: relative; flex: 1; min-width: 260px;">
+        <i data-lucide="search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 18px; height: 18px;"></i>
+        <input type="text" id="routeSearchInput" placeholder="Search by train number, express name, or station..." 
+               class="form-input" style="padding-left: 44px; width: 100%;">
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="categoryFilterPills">
+        <div class="badge badge-primary filter-pill active" data-category="all" style="cursor: pointer; padding: 8px 16px;">All Categories (11)</div>
+        <div class="badge badge-secondary filter-pill" data-category="fog" style="cursor: pointer; padding: 8px 16px;">Fog-Prone</div>
+        <div class="badge badge-secondary filter-pill" data-category="monsoon" style="cursor: pointer; padding: 8px 16px;">Monsoon-Prone</div>
+        <div class="badge badge-secondary filter-pill" data-category="festival" style="cursor: pointer; padding: 8px 16px;">Festival-Surge</div>
+        <div class="badge badge-secondary filter-pill" data-category="congestion" style="cursor: pointer; padding: 8px 16px;">High-Congestion</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Route Cards Grid -->
+  <div class="routes-grid" id="routesGridContainer">
+    {% for r in routes %}
+    <div class="card route-card-item {% if r.default_risk_level == 3 %}strip-red{% elif r.default_risk_level == 2 %}strip-orange{% elif r.default_risk_level == 1 %}strip-amber{% else %}strip-emerald{% endif %}" 
+         data-train-number="{{ r.train_number }}"
+         data-train-name="{{ r.train_name }}"
+         data-category="{{ r.category_id }}"
+         data-search="{{ r.train_number }} {{ r.train_name }} {{ r.origin_dest }} {{ r.category_name }}">
+      
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <span class="font-mono" style="font-size: 13px; font-weight: 700; color: var(--accent-cyan); background: var(--cyan-bg); padding: 2px 8px; border-radius: 4px;">#{{ r.train_number }}</span>
+        <span class="badge {{ risk_categories[r.default_risk_level].badge_class }}">
+          {{ risk_categories[r.default_risk_level].label }}
+        </span>
+      </div>
+
+      <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 4px;">{{ r.train_name }}</h3>
+      <div style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px;">{{ r.origin_dest }}</div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; text-align: center;">
+        <div style="background: var(--bg-base); padding: 8px; border-radius: 6px; border: 1px solid var(--border-subtle);">
+          <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Category</div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--accent-cyan);">{{ r.category_name }}</div>
+        </div>
+        <div style="background: var(--bg-base); padding: 8px; border-radius: 6px; border: 1px solid var(--border-subtle);">
+          <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Track Type</div>
+          <div style="font-size: 12px; font-weight: 700; color: #fff;">{{ r.track_type }}</div>
+        </div>
+        <div style="background: var(--bg-base); padding: 8px; border-radius: 6px; border: 1px solid var(--border-subtle);">
+          <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">On-Time %</div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--accent-amber);">{{ r.historical_ontime_pct }}%</div>
+        </div>
+      </div>
+
+      <p class="body-text" style="font-size: 13px; line-height: 1.5;">
+        {{ r.risk_description }}
+      </p>
+
+      <div style="margin-top: 16px; text-align: right;">
+        <a href="{{ url_for('dashboard') }}?route={{ r.train_number }}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 12px;">
+          Predict Risk Baseline →
+        </a>
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/routes.js') }}?v=3.0"></script>
+{% endblock %}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RailRiskAI — Indian Railway Delay & Disruption Classifier{% endblock %}</title>
+  <meta name="description" content="AI-powered multi-model delay and disruption risk classifier for major Indian train corridors.">
+  
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Layered Vibrant Design System CSS with Cache Busting -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.0">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar" id="mainNavbar">
+    <a href="{{ url_for('overview') }}" class="nav-brand">
+      <span class="brand-dot"></span>
+      RailRisk<span>AI</span>
+      <span class="nav-brand-sub">Risk Intelligence</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="{{ url_for('overview') }}" class="nav-link {% if request.path == '/' %}active{% endif %}">Overview</a></li>
+      <li><a href="{{ url_for('dashboard') }}" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">Live Predictor</a></li>
+      <li><a href="{{ url_for('routes_directory') }}" class="nav-link {% if request.path == '/routes' %}active{% endif %}">Route Directory</a></li>
+      <li><a href="{{ url_for('analytics') }}" class="nav-link {% if request.path == '/analytics' %}active{% endif %}">Analytics</a></li>
+      <li><a href="{{ url_for('methodology') }}" class="nav-link {% if request.path == '/methodology' %}active{% endif %}">Methodology</a></li>
+    </ul>
+
+    <a href="{{ url_for('download_file', file_type='excel') }}" class="btn-download-nav" title="Download Excel Model Report">
+      <i data-lucide="file-spreadsheet"></i>
+      Excel Report
+    </a>
+  </nav>
+
+  <!-- Main Content Wrapper -->
+  <main class="main-wrapper">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong style="color: var(--text-primary);">RailRiskAI</strong> — Synthetic multi-corridor delay forecasting, cost-sensitive decision thresholds, and explainable risk communication.
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('download_file', file_type='excel') }}">Download Excel Workbook</a>
+        <a href="{{ url_for('download_file', file_type='powerbi') }}">Power BI Setup Guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared JS with Cache Busting -->
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=3.0"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

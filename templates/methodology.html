@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Methodology — RailRiskAI Model Architecture & Benchmarks{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  
+  <!-- Header -->
+  <div class="label-tag" style="margin-bottom: 4px;">
+    <i data-lucide="shield-check" style="color: var(--accent-cyan);"></i>
+    PROVE IT
+  </div>
+  <h1 class="page-title">Model design, threshold logic, and the November Chhath Puja case study</h1>
+  <p class="body-text" style="font-size: 16px; margin-bottom: 32px; max-width: 850px;">
+    This is where the technical depth lives: how the synthetic data was built, how the models compare, and why the deployed threshold is intentionally cost-tuned.
+  </p>
+
+  <!-- Horizontal Pipeline Stepper Graphic (Data ➔ Features ➔ Model ➔ SHAP ➔ Prediction) -->
+  <div class="card strip-cyan fade-in-up" style="margin-bottom: 36px;">
+    <div class="label-tag" style="color: var(--accent-cyan); margin-bottom: 4px;">END-TO-END PIPELINE ARCHITECTURE</div>
+    <h3 class="section-title" style="font-size: 18px; margin-bottom: 16px;">Data to Prediction Workflow</h3>
+
+    <div class="stepper-container">
+      <div class="stepper-track"></div>
+      <div class="stepper-progress"></div>
+
+      <div class="stepper-step">
+        <div class="step-node">1</div>
+        <div class="step-label">Data Synthesis</div>
+      </div>
+
+      <div class="stepper-step">
+        <div class="step-node">2</div>
+        <div class="step-label">Feature Engineering</div>
+      </div>
+
+      <div class="stepper-step">
+        <div class="step-node">3</div>
+        <div class="step-label">Cost-Tuned NN/XGB</div>
+      </div>
+
+      <div class="stepper-step">
+        <div class="step-node">4</div>
+        <div class="step-label">SHAP Explainer</div>
+      </div>
+
+      <div class="stepper-step">
+        <div class="step-node">5</div>
+        <div class="step-label">Risk Advisory</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD 1: Case Study -->
+  <div class="card strip-orange fade-in-up" id="case-study" style="margin-bottom: 36px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+      <div>
+        <div class="label-tag" style="color: var(--accent-orange);">NOVEMBER FESTIVAL CASE STUDY</div>
+        <h2 class="card-block-title" style="font-size: 24px;">Delhi (NDLS) ➔ Patna (PNBE) case study</h2>
+      </div>
+      <a href="{{ url_for('overview') }}" style="font-size: 13px; color: var(--text-secondary);">Back to overview teaser →</a>
+    </div>
+
+    <p class="body-text" style="font-size: 14.5px; line-height: 1.6; margin-bottom: 24px; max-width: 850px;">
+      During the peak November Chhath Puja surge episode, the classifier pushed predicted high-risk probability above 85% by Nov 07, 2025 and the actual next-day train delay peaked at 240 minutes on Nov 11, 2025.
+    </p>
+
+    <div style="position: relative; height: 280px; width: 100%;">
+      <canvas id="caseStudyChart"></canvas>
+    </div>
+  </div>
+
+  <!-- CARD 2: Model Performance Grid & Table -->
+  <div class="card strip-primary fade-in-up" style="margin-bottom: 36px;">
+    <div class="label-tag" style="color: var(--primary-glow);">MODEL PERFORMANCE COMPARISON</div>
+    <h2 class="card-block-title" style="font-size: 22px; margin-bottom: 20px;">Classifier and forecast stack</h2>
+
+    <!-- Model Cards Grid with Circular Progress Rings -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+      {% for m_name, m_data in metrics.models.items() %}
+      <div style="background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px; text-align: center; position: relative;">
+        {% if m_name == best_model %}
+        <span class="badge badge-primary" style="font-size: 10px; padding: 2px 8px; position: absolute; top: 8px; right: 8px;">★ BEST</span>
+        {% endif %}
+
+        <div style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 12px;">{{ m_name }}</div>
+        
+        <div class="circle-progress-ring" style="margin: 0 auto 10px;">
+          <svg viewBox="0 0 36 36">
+            <circle class="bg" cx="18" cy="18" r="15.9155"></circle>
+            <circle class="val" cx="18" cy="18" r="15.9155" stroke-dasharray="{{ (m_data.accuracy * 100) | round(0) }}, 100"></circle>
+          </svg>
+          <div style="position: absolute; font-size: 14px; font-weight: 800; color: #fff;">{{ (m_data.accuracy * 100) | round(0) }}%</div>
+        </div>
+
+        <div style="font-size: 11px; color: var(--text-muted);">Accuracy Score</div>
+        <div style="font-size: 12px; font-weight: 700; color: var(--accent-cyan); margin-top: 4px;">F1: {{ m_data.f1_macro | round(3) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Data Table -->
+    <div class="data-table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>MODEL</th>
+            <th>ACCURACY</th>
+            <th>PRECISION</th>
+            <th>RECALL</th>
+            <th>F1-MACRO</th>
+            <th>COST SCORE</th>
+            <th>NOTES</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m_name, m_data in metrics.models.items() %}
+          <tr class="{% if m_name == best_model %}best-row{% endif %}">
+            <td>
+              <strong style="color: #fff;">{{ m_name }}</strong>
+              {% if m_name == best_model %}
+              <div style="margin-top: 4px;">
+                <span class="badge badge-primary">BEST PERFORMING</span>
+              </div>
+              {% endif %}
+            </td>
+            <td>{{ (m_data.accuracy * 100) | round(2) }}%</td>
+            <td>{{ m_data.precision_macro | round(4) }}</td>
+            <td>{{ m_data.recall_macro | round(4) }}</td>
+            <td style="font-weight: 700; color: var(--accent-cyan);">{{ m_data.f1_macro | round(4) }}</td>
+            <td style="font-weight: 700; color: {% if m_name == best_model %}var(--accent-emerald){% else %}var(--text-muted){% endif %};">
+              {{ m_data.cost_score | round(4) }}
+            </td>
+            <td style="font-size: 13px; color: var(--text-secondary);">
+              {% if m_name == 'Neural Network' %}
+              3-Layer PyTorch FFNN + BatchNorm + Dropout + Weighted CrossEntropy loss.
+              {% elif m_name == 'XGBoost' %}
+              Gradient Boosted Decision Trees (150 estimators, depth=6, sample weighted).
+              {% elif m_name == 'Random Forest' %}
+              Ensemble Decision Trees (150 estimators, balanced_subsample depth=10).
+              {% else %}
+              Standard Sklearn Logistic Regression baseline model with L2 regularization.
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CARD 3: Cost-Matrix Threshold Walkthrough Stats -->
+  <div class="card strip-amber fade-in-up" style="margin-bottom: 36px;">
+    <div class="label-tag" style="color: var(--accent-amber); margin-bottom: 4px;">COST-MATRIX THRESHOLDING</div>
+    <h2 class="card-block-title" style="font-size: 22px; margin-bottom: 12px;">Why decision thresholds are intentionally tuned</h2>
+    
+    <p class="body-text" style="font-size: 14.5px; line-height: 1.6; margin-bottom: 20px;">
+      False negatives are ten times more expensive than false positives in this deployment scenario. Missing a truly cancelled or severely delayed train means stranded passengers and dangerous station overcrowding, so the classifier is tuned to catch high-risk journeys even if that means a few extra alerts.
+    </p>
+
+    <!-- 4 Cost Threshold Stat Cards -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+      <div style="background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px; text-align: center;">
+        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">False Negative Cost</div>
+        <div style="font: 800 1.8rem var(--font-display); color: var(--accent-red); margin: 4px 0;">10.0</div>
+        <div style="font-size: 11px; color: var(--text-secondary);">Stranded Passenger Penalty</div>
+      </div>
+
+      <div style="background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px; text-align: center;">
+        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">False Positive Cost</div>
+        <div style="font: 800 1.8rem var(--font-display); color: var(--accent-amber); margin: 4px 0;">1.5</div>
+        <div style="font-size: 11px; color: var(--text-secondary);">False Alarm Advisory</div>
+      </div>
+
+      <div style="background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px; text-align: center;">
+        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Optimal Penalty Score</div>
+        <div style="font: 800 1.8rem var(--font-display); color: var(--accent-emerald); margin: 4px 0;">0.815</div>
+        <div style="font-size: 11px; color: var(--text-secondary);">PyTorch Neural Net</div>
+      </div>
+
+      <div style="background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px; text-align: center;">
+        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Cancellation Class Recall</div>
+        <div style="font: 800 1.8rem var(--font-display); color: var(--accent-cyan); margin: 4px 0;">76.5%</div>
+        <div style="font-size: 11px; color: var(--text-secondary);">High Disruption Coverage</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD 4: Feature Driver Interpretation (Directional SHAP Bar Chart) -->
+  <div class="card strip-cyan fade-in-up" style="margin-bottom: 36px;">
+    <div class="label-tag" style="color: var(--accent-cyan); margin-bottom: 4px;">SHAP FEATURE IMPORTANCE INTERPRETATION</div>
+    <h2 class="card-block-title" style="font-size: 22px; margin-bottom: 20px;">Directional Feature Impact Decompositions</h2>
+
+    <!-- SHAP Horizontal Bar Component -->
+    <div style="position: relative; height: 260px; margin-bottom: 24px;">
+      <canvas id="shapGlobalChart"></canvas>
+    </div>
+
+    <!-- Odds-Ratio Micro Card Grid -->
+    <div class="feature-grid">
+      <div class="feature-mini-card">
+        <div class="feature-mini-title">Winter Fog Season Window</div>
+        <div class="feature-mini-desc">Turning the Dec–Jan fog flag on increases major-delay odds by <strong>36.5%</strong> across northern corridors due to automatic speed safety caps (<30 km/h).</div>
+      </div>
+
+      <div class="feature-mini-card">
+        <div class="feature-mini-title">Single-Track Line Architecture</div>
+        <div class="feature-mini-desc">Operating on single-track lines (e.g. Konkan Railway) increases crossing bottleneck delay odds by <strong>28.4%</strong> during peak traffic windows.</div>
+      </div>
+
+      <div class="feature-mini-card">
+        <div class="feature-mini-title">Junction Density (8+ Stations)</div>
+        <div class="feature-mini-desc">Passing through >8 major junction stations increases cascading signal queue delay odds by <strong>24.6%</strong> on busy trunk routes.</div>
+      </div>
+
+      <div class="feature-mini-card">
+        <div class="feature-mini-title">Historical On-Time Reliability</div>
+        <div class="feature-mini-desc">Routes with <70% historical punctuality increase secondary priority delay odds by <strong>18.2%</strong> during severe weather windows.</div>
+      </div>
+
+      <div class="feature-mini-card">
+        <div class="feature-mini-title">Monsoon Coastal Submergence</div>
+        <div class="feature-mini-desc">Jun–Sep torrential rainfall flags along Western Ghats increase boulder-fall and track submergence disruption odds by <strong>32.1%</strong>.</div>
+      </div>
+
+      <div class="feature-mini-card">
+        <div class="feature-mini-title">Festival Passenger Travel Surge</div>
+        <div class="feature-mini-desc">Diwali and Chhath Puja travel surges increase station dwell time congestion odds by <strong>34.0%</strong> on Eastern UP/Bihar corridors.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD 5: Technical Limitations (Muted Style) -->
+  <div class="card fade-in-up" style="background: rgba(10, 14, 26, 0.6); border: 1px dashed var(--border-subtle);">
+    <div class="label-tag" style="color: var(--text-muted); margin-bottom: 4px;">TECHNICAL LIMITATIONS & FUTURE ENHANCEMENTS</div>
+    <h2 class="card-block-title" style="color: var(--text-secondary); font-size: 20px; margin-bottom: 16px;">What this version does not claim to solve yet</h2>
+
+    <ul style="list-style: none; font-size: 14px; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px;">
+      <li style="display: flex; align-items: flex-start; gap: 10px;">
+        <span style="color: var(--text-muted);">•</span>
+        <span>The dataset is synthetic, so even realistic-looking delay patterns should not be treated as official Indian Railways operational evidence.</span>
+      </li>
+      <li style="display: flex; align-items: flex-start; gap: 10px;">
+        <span style="color: var(--text-muted);">•</span>
+        <span>Corridor coverage is a representative sample of 11 major express routes, not the entire national timetable of 7,000+ passenger trains.</span>
+      </li>
+      <li style="display: flex; align-items: flex-start; gap: 10px;">
+        <span style="color: var(--text-muted);">•</span>
+        <span>Weather indicators currently rely on calendar window rules rather than live IMD Doppler radar or satellite feeds.</span>
+      </li>
+      <li style="display: flex; align-items: flex-start; gap: 10px;">
+        <span style="color: var(--text-muted);">•</span>
+        <span>Seasonal drift means the models should be retrained whenever real-time NTES API observations become available.</span>
+      </li>
+    </ul>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.METRICS_DATA = {{ metrics | tojson | safe }};
+</script>
+<script src="{{ url_for('static', filename='js/methodology.js') }}?v=3.0"></script>
+{% endblock %}

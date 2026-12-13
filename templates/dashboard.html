@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+
+{% block title %}RailRiskAI — Live Predictor Dashboard{% endblock %}
+
+{% block content %}
+<!-- National Summary Strip -->
+<div style="background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); padding: 14px 6%; margin-bottom: 32px;">
+  <div style="max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+    <div style="font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+      <i data-lucide="activity" style="color: var(--primary-glow);"></i>
+      National Rail Corridor Risk Snapshot
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 16px; font-size: 13px; font-weight: 700;">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent-emerald); box-shadow: 0 0 8px var(--accent-emerald);"></span>
+        <span id="cntLowRisk">2</span> On Time
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber);"></span>
+        <span id="cntModerate">4</span> Minor Delay
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent-orange); box-shadow: 0 0 8px var(--accent-orange);"></span>
+        <span id="cntElevated">3</span> Major Delay
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red);"></span>
+        <span id="cntHighRisk">2</span> Likely Cancelled
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-container">
+
+  <!-- Grouped Route Selector Cards (Visual Risk Band Left Borders & Background Tints) -->
+  <div style="margin-bottom: 28px;">
+    <div class="label-tag" style="margin-bottom: 4px;">CORRIDOR SELECTOR</div>
+    <h2 class="section-title" style="font-size: 22px; margin-bottom: 16px;">Select Rail Corridor</h2>
+
+    <div id="routeSelectorContainer">
+      {% for cat_id, cat in categories.items() %}
+      <div style="margin-bottom: 24px;">
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="{{ cat.icon }}" style="color: var(--primary-glow);"></i>
+          {{ cat.title }}
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+          {% for r in routes if r.category_id == cat_id %}
+          <!-- Distinct Risk Stripe & Tint Applied to Every Card -->
+          <div class="card route-card {% if r.default_risk_level == 3 %}stripe-red{% elif r.default_risk_level == 2 %}stripe-orange{% elif r.default_risk_level == 1 %}stripe-amber{% else %}stripe-emerald{% endif %} {% if loop.first and cat_id == 'fog' %}selected glow-orange{% endif %}" 
+               data-train-number="{{ r.train_number }}"
+               data-train-name="{{ r.train_name }}"
+               data-category="{{ r.category_name }}"
+               data-track-type="{{ r.track_type }}"
+               data-junctions="{{ r.junction_count }}"
+               data-ontime="{{ r.historical_ontime_pct }}"
+               data-desc="{{ r.risk_description }}"
+               data-default-risk="{{ r.default_risk_level }}"
+               style="padding: 18px; cursor: pointer;">
+            
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+              <span class="font-mono" style="font-size: 12px; font-weight: 700; color: var(--accent-cyan); background: var(--cyan-bg); padding: 2px 8px; border-radius: 4px;">#{{ r.train_number }}</span>
+              <span class="badge {{ risk_categories[r.default_risk_level].badge_class }}">
+                {{ risk_categories[r.default_risk_level].label }}
+              </span>
+            </div>
+
+            <div style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px;">{{ r.train_name }}</div>
+            <div style="font-size: 12.5px; color: var(--text-secondary);">{{ r.origin_dest }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Selected Route Detail Panel -->
+  <div class="card strip-primary fade-in-up" id="selectedRouteDetailPanel" style="margin-bottom: 36px;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+      <div>
+        <span class="badge badge-primary" style="margin-bottom: 8px;" id="detailCategoryBadge">Fog-Prone Corridor</span>
+        <h3 class="section-title" style="font-size: 22px; margin-bottom: 4px;" id="detailRouteTitle">Amritsar Shatabdi Express (#12013)</h3>
+        <p class="body-text" style="font-size: 14px; margin-bottom: 16px;" id="detailOriginDest">New Delhi (NDLS) ➔ Amritsar Junction (ASR)</p>
+
+        <div style="display: flex; gap: 16px;">
+          <div style="background: var(--bg-base); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Historical On-Time</div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--accent-amber);" id="detailOntimeVal">64.2%</div>
+          </div>
+          <div style="background: var(--bg-base); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Track Type</div>
+            <div style="font-size: 16px; font-weight: 700; color: #fff;" id="detailTrackVal">Double</div>
+          </div>
+          <div style="background: var(--bg-base); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Junction Stations</div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--accent-cyan);" id="detailJunctionVal">8 Stations</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; justify-content: center;">
+        <div class="label-tag" style="margin-bottom: 6px;">CORRIDOR VULNERABILITY PROFILE</div>
+        <p class="body-text" style="font-size: 14px; line-height: 1.6;" id="detailRiskDesc">
+          Crosses the dense Northern Plains fog belt (Ambala-Ludhiana section). Extreme Dec-Jan morning departure delay risk.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Grid: Form & Result Outcome Panel -->
+  <div class="dashboard-grid">
+    
+    <!-- Input Parameters Form Card (Colored Left Group Borders) -->
+    <div class="card strip-cyan">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <h3 class="section-title" style="font-size: 18px; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="sliders" style="color: var(--accent-cyan);"></i>
+          Journey Input Parameters
+        </h3>
+      </div>
+
+      <form id="predictionForm" onsubmit="return false;">
+        <div class="form-grid">
+          
+          <!-- Route Selection Group (Indigo Left Border) -->
+          <div class="form-group full-width search-container group-border-indigo">
+            <label class="form-label" for="paramTrainSearch">Train Corridor Search & Selection</label>
+            <input type="text" class="form-input" id="paramTrainSearch" value="#12013 — Amritsar Shatabdi Express" placeholder="Search by train # or name...">
+            <div class="search-dropdown" id="searchDropdown">
+              {% for r in routes %}
+              <div class="search-item" data-train-number="{{ r.train_number }}">
+                <div>
+                  <strong style="color: #fff;">#{{ r.train_number }} — {{ r.train_name }}</strong>
+                  <div style="font-size: 12px; color: var(--text-secondary);">{{ r.origin_dest }}</div>
+                </div>
+                <span class="badge {{ risk_categories[r.default_risk_level].badge_class }}">{{ risk_categories[r.default_risk_level].label }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="paramMonth">Month of Travel</label>
+            <select class="form-select" id="paramMonth">
+              <option value="1">January (Winter Fog)</option>
+              <option value="2">February</option>
+              <option value="3">March (Holi Window)</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June (Monsoon Start)</option>
+              <option value="7">July (Monsoon Peak)</option>
+              <option value="8">August (Monsoon Peak)</option>
+              <option value="9">September</option>
+              <option value="10">October (Diwali Surge)</option>
+              <option value="11">November (Chhath Surge)</option>
+              <option value="12" selected>December (Winter Fog Peak)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="paramDayOfWeek">Day of Week</label>
+            <select class="form-select" id="paramDayOfWeek">
+              <option value="0">Monday</option>
+              <option value="1">Tuesday</option>
+              <option value="2">Wednesday</option>
+              <option value="3">Thursday</option>
+              <option value="4" selected>Friday (Weekend Peak)</option>
+              <option value="5">Saturday</option>
+              <option value="6">Sunday</option>
+            </select>
+          </div>
+
+          <!-- Track Architecture Group (Cyan Left Border) -->
+          <div class="form-group group-border-cyan">
+            <label class="form-label" for="paramTrackType">Track Type Architecture</label>
+            <select class="form-select" id="paramTrackType">
+              <option value="Double" selected>Double Track Line</option>
+              <option value="Single">Single Track Line (Bottleneck)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="paramJunctions">Junction Stations Count</label>
+            <input type="number" class="form-input" id="paramJunctions" value="8" min="2" max="20">
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label" for="paramOntime">
+              Historical Route On-Time %: <span id="ontimeValDisplay" style="color: var(--accent-cyan); font-weight: 700;">64.2%</span>
+            </label>
+            <input type="range" class="form-input" id="paramOntime" min="30" max="98" step="0.5" value="64.2" style="height: auto; padding: 4px 0;">
+          </div>
+
+          <!-- Weather & Seasonal Group (Amber Left Border) -->
+          <div class="form-group full-width group-border-amber">
+            <label class="form-label">Seasonal & Environmental Factors</label>
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkFog" checked>
+                North India Fog Window (Dec–Jan)
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkMonsoon">
+                Monsoon Rain / Submergence (Jun–Sep)
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkFestival">
+                Festival Travel Surge (Diwali/Chhath/Holi)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- High Impact Glowing Gradient Compute Button -->
+        <button type="button" class="btn btn-predict-glow" id="btnPredict" style="width: 100%; margin-top: 24px; padding: 16px; font-size: 16px;">
+          <i data-lucide="zap"></i>
+          Compute Delay Risk Prediction
+        </button>
+      </form>
+    </div>
+
+    <!-- PREDICTED RISK OUTCOME PANEL (VISUAL CENTERPIECE) -->
+    <div class="card glow-orange" id="predictionResultCard">
+      
+      <!-- Shimmer Skeleton Loader State -->
+      <div class="shimmer-loader" id="shimmerLoader">
+        <div class="shimmer-block" style="width: 60%; height: 32px; margin: 0 auto;"></div>
+        <div class="shimmer-block" style="width: 180px; height: 180px; margin: 0 auto; border-radius: 50%;"></div>
+        <div class="shimmer-block" style="width: 100%; height: 48px;"></div>
+        <div class="shimmer-block" style="width: 100%; height: 80px;"></div>
+      </div>
+
+      <!-- Real Result Outcome View -->
+      <div id="realPredictionView">
+        
+        <div style="text-align: center; margin-bottom: 16px;">
+          <div class="label-tag" style="margin-bottom: 6px;">PREDICTED DISRUPTION OUTCOME</div>
+          
+          <!-- Scale Pop Animated Badge -->
+          <div id="resultBadgeWrapper">
+            <span class="badge badge-major-delay scale-pop" id="resultBadge" style="font-size: 14px; padding: 6px 18px;">
+              MAJOR DELAY
+            </span>
+          </div>
+        </div>
+
+        <!-- Radial Donut Progress Meter -->
+        <div class="radial-meter-container">
+          <svg class="radial-svg" viewBox="0 0 200 200">
+            <circle class="radial-bg-track" cx="100" cy="100" r="85"></circle>
+            <circle class="radial-fill-arc" id="radialFillArc" cx="100" cy="100" r="85"></circle>
+          </svg>
+          <div class="radial-center-text">
+            <!-- Dominant 2-3x Visually Bold Confidence Display -->
+            <div class="radial-percent" id="resultConfidence">78.4%</div>
+            <div class="radial-label">Model Confidence</div>
+          </div>
+        </div>
+
+        <!-- Dominant Estimated Delay Readout -->
+        <div style="text-align: center; margin-bottom: 20px;">
+          <div style="font-size: 14px; color: var(--text-secondary);">
+            Estimated Delay Window: <strong id="resultDelayRange" style="color: var(--accent-orange); font-size: 20px; font-family: var(--font-display);">61 – 180 mins (+115m expected)</strong>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;" id="bestModelBadge">
+            (Evaluated via PyTorch Feed-Forward Neural Network)
+          </div>
+        </div>
+
+        <!-- Color-Coded Advisory Banner -->
+        <div id="resultAdvisoryBanner" style="padding: 16px; border-radius: 12px; background: var(--orange-bg); border: 1px solid rgba(251,146,60,0.4); display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px;">
+          <i data-lucide="alert-triangle" style="color: var(--accent-orange); flex-shrink: 0; margin-top: 2px;"></i>
+          <span id="resultAdvisoryText" style="font-size: 13.5px; font-weight: 500; color: #fff; line-height: 1.5;">
+            High disruption risk. Severe winter fog speed restrictions active on Ambala-Ludhiana section.
+          </span>
+        </div>
+
+        <!-- Connected 3-Period Forecast Trend Visual (Replaces disconnected boxes!) -->
+        <div style="background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <div class="label-tag" style="color: var(--accent-cyan);">3-PERIOD DISRUPTION TREND FORECAST</div>
+            <span style="font-size: 11px; color: var(--text-muted);">Trajectory Projection</span>
+          </div>
+
+          <div style="position: relative; height: 110px; width: 100%;">
+            <canvas id="forecastTrendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Horizontal Impact Bars (Mini SHAP Chart) -->
+        <div>
+          <div class="label-tag" style="margin-bottom: 8px;">SHAP CONTRIBUTING RISK DRIVERS</div>
+          <div class="shap-bar-container" id="resultTopDrivers">
+            <!-- Dynamic Mini SHAP horizontal bars rendered via JS -->
+          </div>
+        </div>
+
+        <div style="font-size: 12px; color: var(--text-muted); text-align: right; margin-top: 20px;">
+          Prediction computed in <strong id="resultTimeMs" style="color: var(--accent-cyan);">14.2ms</strong>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Historical Analytics Charts Grid (With Color-Coded Threshold Bands) -->
+  <div style="margin-top: 16px;" class="fade-in-up">
+    <div class="label-tag" style="margin-bottom: 4px;">OPERATIONAL TREND ANALYTICS</div>
+    <h2 class="section-title" style="margin-bottom: 20px;">Corridor Historical Performance</h2>
+
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px;">
+      
+      <!-- Trend Line Chart with Threshold Background Bands -->
+      <div class="card strip-primary">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+          <div>
+            <h3 style="font-size: 17px; font-weight: 700; color: #fff;">Monthly Delay Trajectory</h3>
+            <div style="font-size: 12px; color: var(--text-secondary);">Threshold bands: Green (0-15m) | Amber (16-60m) | Red (>60m)</div>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;" id="chartRouteToggles">
+            {% for r in routes %}
+            <span class="badge {% if r.train_number == '12013' %}badge-primary{% else %}badge-secondary{% endif %}" 
+                  data-train-number="{{ r.train_number }}" style="cursor: pointer; padding: 4px 8px;">
+              #{{ r.train_number }}
+            </span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div style="position: relative; height: 260px;">
+          <canvas id="historicalDelayChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Risk Distribution Donut Chart -->
+      <div class="card strip-cyan">
+        <h3 style="font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 16px;">Fleet Delay Risk Breakdown</h3>
+        <div style="position: relative; height: 260px;">
+          <canvas id="riskDistributionChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}?v=3.0"></script>
+{% endblock %}

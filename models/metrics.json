@@ -1,0 +1,265 @@
+{
+  "best_model": "Neural Network",
+  "models": {
+    "Logistic Regression": {
+      "accuracy": 0.5271,
+      "precision_macro": 0.3961,
+      "recall_macro": 0.4597,
+      "f1_macro": 0.3977,
+      "cost_score": 1.0121,
+      "confusion_matrix": [
+        [
+          247,
+          107,
+          32,
+          34
+        ],
+        [
+          49,
+          85,
+          39,
+          29
+        ],
+        [
+          0,
+          6,
+          31,
+          14
+        ],
+        [
+          7,
+          2,
+          12,
+          6
+        ]
+      ],
+      "per_class": {
+        "precision": [
+          0.8152,
+          0.425,
+          0.2719,
+          0.0723
+        ],
+        "recall": [
+          0.5881,
+          0.4208,
+          0.6078,
+          0.2222
+        ],
+        "f1": [
+          0.6833,
+          0.4229,
+          0.3758,
+          0.1091
+        ]
+      }
+    },
+    "Random Forest": {
+      "accuracy": 0.5871,
+      "precision_macro": 0.3955,
+      "recall_macro": 0.4116,
+      "f1_macro": 0.4016,
+      "cost_score": 0.8421,
+      "confusion_matrix": [
+        [
+          297,
+          101,
+          14,
+          8
+        ],
+        [
+          71,
+          92,
+          29,
+          10
+        ],
+        [
+          10,
+          16,
+          19,
+          6
+        ],
+        [
+          11,
+          8,
+          5,
+          3
+        ]
+      ],
+      "per_class": {
+        "precision": [
+          0.7635,
+          0.424,
+          0.2836,
+          0.1111
+        ],
+        "recall": [
+          0.7071,
+          0.4554,
+          0.3725,
+          0.1111
+        ],
+        "f1": [
+          0.7342,
+          0.4391,
+          0.322,
+          0.1111
+        ]
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.5329,
+      "precision_macro": 0.3767,
+      "recall_macro": 0.4311,
+      "f1_macro": 0.3858,
+      "cost_score": 0.9293,
+      "confusion_matrix": [
+        [
+          264,
+          109,
+          29,
+          18
+        ],
+        [
+          66,
+          77,
+          40,
+          19
+        ],
+        [
+          5,
+          7,
+          27,
+          12
+        ],
+        [
+          9,
+          1,
+          12,
+          5
+        ]
+      ],
+      "per_class": {
+        "precision": [
+          0.7674,
+          0.3969,
+          0.25,
+          0.0926
+        ],
+        "recall": [
+          0.6286,
+          0.3812,
+          0.5294,
+          0.1852
+        ],
+        "f1": [
+          0.6911,
+          0.3889,
+          0.3396,
+          0.1235
+        ]
+      }
+    },
+    "Neural Network": {
+      "accuracy": 0.5257,
+      "precision_macro": 0.3976,
+      "recall_macro": 0.4842,
+      "f1_macro": 0.4021,
+      "cost_score": 0.875,
+      "confusion_matrix": [
+        [
+          239,
+          126,
+          43,
+          12
+        ],
+        [
+          52,
+          84,
+          57,
+          9
+        ],
+        [
+          1,
+          6,
+          41,
+          3
+        ],
+        [
+          9,
+          0,
+          14,
+          4
+        ]
+      ],
+      "per_class": {
+        "precision": [
+          0.794,
+          0.3889,
+          0.2645,
+          0.1429
+        ],
+        "recall": [
+          0.569,
+          0.4158,
+          0.8039,
+          0.1481
+        ],
+        "f1": [
+          0.663,
+          0.4019,
+          0.3981,
+          0.1455
+        ]
+      }
+    }
+  },
+  "global_shap_importance": [
+    {
+      "feature": "junction_count",
+      "display_name": "Junction Count",
+      "importance_pct": 36.51
+    },
+    {
+      "feature": "is_fog_season",
+      "display_name": "Is Fog Season",
+      "importance_pct": 24.66
+    },
+    {
+      "feature": "historical_ontime_pct",
+      "display_name": "Historical Ontime Pct",
+      "importance_pct": 23.65
+    },
+    {
+      "feature": "track_type_single",
+      "display_name": "Track Type Single",
+      "importance_pct": 15.18
+    }
+  ],
+  "cost_matrix_used": [
+    [
+      0.0,
+      1.0,
+      3.0,
+      5.0
+    ],
+    [
+      1.5,
+      0.0,
+      1.0,
+      3.0
+    ],
+    [
+      4.0,
+      1.5,
+      0.0,
+      1.5
+    ],
+    [
+      10.0,
+      6.0,
+      2.0,
+      0.0
+    ]
+  ]
+}
